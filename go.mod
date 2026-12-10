@@ -1,6 +1,6 @@
 module github.com/uk-sw/terraform-provider-nxip-ipam
 
-go 1.26.9
+go 1.26.12
 
 require (
 	github.com/hashicorp/terraform-plugin-framework v1.19.0
