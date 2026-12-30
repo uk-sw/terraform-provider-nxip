@@ -47,6 +47,25 @@ jobs:
       # for the open question on how full acceptance coverage gets run.
       - name: Unit tests
         run: go test ./...
+        # The unit tests (resource.UnitTest) run a real Terraform binary.
+        # The runner has none installed, so without a version set here
+        # terraform-plugin-testing asks checkpoint-api.hashicorp.com for the
+        # latest release before downloading it, and every run failed while
+        # that one service returned 502 (2026-12-29), even though downloads
+        # from releases.hashicorp.com were fine. An exact version skips the
+        # checkpoint lookup and downloads straight from releases.hashicorp.com.
+        #
+        # Pinned for now, which also means a new Terraform release cannot
+        # change CI on its own; bump it deliberately. To go back to always
+        # testing the latest release, delete this env block and add, before
+        # this step:
+        #   - uses: hashicorp/setup-terraform@v3
+        #     with:
+        #       terraform_wrapper: false
+        # That puts the latest Terraform on PATH, where the tests find it
+        # without asking checkpoint.
+        env:
+          TF_ACC_TERRAFORM_VERSION: "1.17.3"
 
       - name: Audit Go module for known vulnerabilities
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
